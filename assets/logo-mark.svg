@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">BANK</title>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#F6D781"/>
+  <path fill="#171526" d="M13 23 32 12l19 11v4H13zM17 30h5v14h-5zm25 0h5v14h-5zM13 47h38v5H13z"/>
+  <rect x="25" y="30" width="14" height="14" rx="3" fill="#171526"/>
+  <path fill="#F6D781" d="M29 39h2v2h-2zm2-3h2v2h-2zm2-3h2v2h-2z"/>
+</svg>
