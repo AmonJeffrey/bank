@@ -1,20 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">BANK</title>
   <defs>
-    <linearGradient id="tile" x2="0" y2="1">
-      <stop stop-color="#263352"/>
-      <stop offset="1" stop-color="#10172C"/>
-    </linearGradient>
-    <linearGradient id="metal" x2=".8" y2="1">
-      <stop stop-color="#FFF1B6"/>
-      <stop offset="1" stop-color="#E8AA44"/>
+    <linearGradient id="face" x2=".85" y2="1">
+      <stop stop-color="#FFF4CC"/>
+      <stop offset=".55" stop-color="#F6D681"/>
+      <stop offset="1" stop-color="#C78530"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#tile)"/>
-  <g transform="rotate(-11 32 32)">
-    <rect x="12" y="15" width="40" height="40" rx="10" fill="#946321"/>
-    <rect x="12" y="11" width="40" height="40" rx="10" fill="url(#metal)"/>
-    <path d="M19 27 32 18l13 9v3H19zm4 6h4v7h-4zm14 0h4v7h-4zm-16 9h22v3H21z" fill="#172139"/>
-    <circle cx="32" cy="36.5" r="2.5" fill="#172139"/>
+  <rect width="64" height="64" rx="14" fill="#19223A"/>
+  <rect x="3" y="7" width="58" height="55" rx="13" fill="#986021"/>
+  <rect x="3" y="2" width="58" height="55" rx="13" fill="url(#face)"/>
+  <rect x="6.5" y="5.5" width="51" height="48" rx="10" fill="none" stroke="#FFF1C4" stroke-opacity=".66"/>
+  <g fill="#202941">
+    <circle cx="17" cy="15" r="3.5"/>
+    <circle cx="47" cy="15" r="3.5"/>
+    <circle cx="17" cy="44" r="3.5"/>
+    <circle cx="47" cy="44" r="3.5"/>
+    <path d="M21 28 32 20l11 8v3H21zm3 5h3v6h-3zm6.5 0h3v6h-3zm6.5 0h3v6h-3zM22 40h20v3H22z"/>
   </g>
 </svg>
