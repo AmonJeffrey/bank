@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BANK — Placar de dados</title>
 <meta name="theme-color" content="#101526">
-<link rel="icon" href="assets/logo-mark.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="assets/logo-mark.svg?v=3" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/icon-180.png?v=2">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=3">
 <style>
 :root {
   color-scheme: dark;
@@ -35,6 +35,8 @@ main {
   padding: 0 clamp(12px, 4vw, 56px) max(24px, env(safe-area-inset-bottom));
 }
 header, .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.header-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.language { font: inherit; min-height: 44px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; color: inherit; background: var(--input); }
 header { min-height: 86px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 h1,h2,p { margin: 0; }
 h1,h2 { letter-spacing: -.045em; }
@@ -90,6 +92,10 @@ section {
 #setup-players li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 #start, #install-bank { width: 100%; }
 .install-bank { margin-top: 10px; }
+.how-to-play { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--input); }
+.how-to-play summary { padding: 12px 14px; cursor: pointer; font-weight: 750; color: var(--accent); }
+.how-to-play ol { margin: 0; padding: 0 16px 14px 34px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.how-to-play li + li { margin-top: 7px; }
 .install-help { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--input); font-size: .875rem; line-height: 1.55; }
 .install-help h3 { margin: 0 0 6px; font-size: 1rem; }
 .install-help ol { margin: 0; padding-inline-start: 20px; }
@@ -358,8 +364,14 @@ input { min-width: 0; width: 100%; }
 <body>
 <main>
 <header>
-<h1 class="brand"><img src="assets/logo.svg?v=2" alt="BANK" width="228" height="64"></h1>
+<h1 class="brand"><img src="assets/logo.svg?v=3" alt="BANK" width="228" height="64"></h1>
+<div class="header-controls">
+<select id="language" class="language" aria-label="Idioma" data-en-label="Language">
+<option value="pt" lang="pt-BR">Português</option>
+<option value="en" lang="en">English</option>
+</select>
 <button id="fullscreen" hidden>Tela cheia</button>
+</div>
 </header>
 <section class="setup" id="setup" aria-labelledby="setup-title" hidden>
 <div class="setup-art" aria-hidden="true">
@@ -369,48 +381,57 @@ input { min-width: 0; width: 100%; }
 </div>
 </div>
 <div class="setup-content">
-<h2 id="setup-title">Criar sala</h2>
-<p class="muted">Cadastre quem vai jogar e abra o placar para todo mundo acompanhar.</p>
+<h2 id="setup-title" data-en="Create room">Criar sala</h2>
+<p class="muted" data-en="Add the players and share your screen so everyone can follow the scores.">Cadastre quem vai jogar e abra o placar para todo mundo acompanhar.</p>
+<details class="how-to-play">
+<summary id="how-to-play-title" data-en="How to play">Como jogar</summary>
+<ol aria-labelledby="how-to-play-title">
+<li data-en="Add the players in turn order, choose the number of rounds, and select physical or virtual dice.">Cadastre os jogadores na ordem das jogadas, escolha o número de rodadas e selecione dados físicos ou virtuais.</li>
+<li data-en="Roll two dice and record their sum. On the first three rolls of each round, a 7 adds 70 points. From the fourth roll on, use Double the pot for doubles. A 7 ends the round.">Role dois dados e registre a soma. Nas três primeiras jogadas de cada rodada, o 7 soma 70 pontos. A partir da quarta, use Dobrar pote quando sair uma dupla. Um 7 encerra a rodada.</li>
+<li data-en="When someone calls BANK, click the button next to their name to save the current pot to their score. The round ends when everyone has banked or a 7 ends it.">Quando alguém chamar BANK, clique ao lado do nome para guardar o valor atual do pote no placar dessa pessoa. A rodada termina quando todos guardam pontos ou quando um 7 encerra a rodada.</li>
+<li data-en="After the last round, the player with the most banked points wins.">Depois da última rodada, vence quem tiver guardado mais pontos.</li>
+</ol>
+</details>
 <div class="setup-fields">
 <div>
-<label for="room-name">Nome da sala (opcional)</label>
-<input id="room-name" type="text" maxlength="60" placeholder="Sala de dados" autocomplete="off">
+<label for="room-name" data-en="Room name (optional)">Nome da sala (opcional)</label>
+<input id="room-name" type="text" maxlength="60" placeholder="Sala de dados" data-en-placeholder="Dice room" autocomplete="off">
 </div>
 <div>
-<label for="round-limit">Número de rodadas</label>
+<label for="round-limit" data-en="Number of rounds">Número de rodadas</label>
 <input id="round-limit" type="number" min="1" max="9999" step="1" required>
 </div>
 </div>
 <fieldset class="dice-mode">
-<legend>Tipo de dados</legend>
+<legend data-en="Dice type">Tipo de dados</legend>
 <div class="dice-options">
-<label><input id="physical-mode" type="radio" name="dice-mode" value="physical" checked> Dados físicos</label>
-<label><input id="virtual-mode" type="radio" name="dice-mode" value="virtual"> Dados virtuais</label>
+<label><input id="physical-mode" type="radio" name="dice-mode" value="physical" checked> <span data-en="Physical dice">Dados físicos</span></label>
+<label><input id="virtual-mode" type="radio" name="dice-mode" value="virtual"> <span data-en="Virtual dice">Dados virtuais</span></label>
 </div>
 </fieldset>
-<label for="name">Jogadores</label>
+<label for="name" data-en="Players">Jogadores</label>
 <form id="add-player">
-<input id="name" type="text" maxlength="40" required placeholder="Nome do jogador" autocomplete="off">
-<button type="submit">Adicionar</button>
+<input id="name" type="text" maxlength="40" required placeholder="Nome do jogador" data-en-placeholder="Player name" autocomplete="off">
+<button type="submit" data-en="Add">Adicionar</button>
 </form>
 <ul id="setup-players"></ul>
-<button id="start" class="primary" disabled>Começar partida</button>
+<button id="start" class="primary" disabled data-en="Start game">Começar partida</button>
 <div id="install-bank-panel" class="install-bank" hidden>
-<button id="install-bank" type="button" aria-expanded="false" aria-controls="install-help">Instalar BANK</button>
+<button id="install-bank" type="button" aria-expanded="false" aria-controls="install-help" data-en="Install BANK">Instalar BANK</button>
 <div id="install-help" class="install-help" hidden>
 <div id="install-ios" hidden>
-<h3>Adicionar à Tela de Início no iPhone</h3>
+<h3 data-en="Add to Home Screen on iPhone">Adicionar à Tela de Início no iPhone</h3>
 <ol>
-<li>Abra o BANK no <strong>Safari</strong>.</li>
-<li>Toque em <strong>Compartilhar</strong> (o quadrado com uma seta para cima). Se o botão estiver no menu da página, abra o menu primeiro.</li>
-<li>Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</li>
-<li>Ative <strong>Abrir como App da Web</strong> se a opção aparecer. Depois, toque em <strong>Adicionar</strong>.</li>
+<li data-en="Open BANK in Safari.">Abra o BANK no Safari.</li>
+<li data-en="Tap Share (the square with an up arrow). If Share is in the page menu, open that menu first.">Toque em Compartilhar (o quadrado com uma seta para cima). Se o botão estiver no menu da página, abra o menu primeiro.</li>
+<li data-en="Scroll down and tap Add to Home Screen.">Role a lista e toque em Adicionar à Tela de Início.</li>
+<li data-en="Turn on Open as Web App if it appears, then tap Add.">Ative Abrir como App da Web se a opção aparecer. Depois, toque em Adicionar.</li>
 </ol>
-<p class="muted">Se a opção estiver escondida, procure em <strong>Editar Ações</strong>, no fim do menu Compartilhar.</p>
+<p class="muted" data-en="If you don’t see the option, tap Edit Actions at the bottom of the Share menu.">Se a opção estiver escondida, procure em Editar Ações, no fim do menu Compartilhar.</p>
 </div>
 <div id="install-browser" hidden>
-<h3>Instalar pelo navegador</h3>
-<p>Abra o menu do navegador e procure <strong>Instalar BANK</strong>, <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</p>
+<h3 data-en="Install from your browser">Instalar pelo navegador</h3>
+<p data-en="Open your browser menu and look for Install BANK, Install app, or Add to Home screen.">Abra o menu do navegador e procure Instalar BANK, Instalar app ou Adicionar à tela inicial.</p>
 </div>
 </div>
 </div>
@@ -421,55 +442,55 @@ input { min-width: 0; width: 100%; }
 <div class="board" id="board">
 <section class="pot" aria-labelledby="round">
 <h2 id="round"></h2>
-<p class="muted">Pontos no pote</p>
+<p class="muted" data-en="Points in the pot">Pontos no pote</p>
 <output id="pot" aria-live="polite"></output>
 <p class="muted" id="roll-count"></p>
-<p class="turn" aria-live="polite"><span class="muted">Vez de jogar</span><strong id="current-player"></strong></p>
+<p class="turn" aria-live="polite"><span class="muted" data-en="Up next">Vez de jogar</span><strong id="current-player"></strong></p>
 <details class="turn-order">
-<summary>Ordem de jogo</summary>
+<summary data-en="Turn order">Ordem de jogo</summary>
 <ol id="turn-order"></ol>
 </details>
 <div id="virtual-roller" class="virtual-roller" hidden>
 <div id="virtual-faces" class="virtual-faces" aria-hidden="true"></div>
 <p id="virtual-roll-result" class="muted" role="status"></p>
-<button id="throw-dice" type="button" class="primary">Rolar dois dados</button>
+<button id="throw-dice" type="button" class="primary" data-en="Roll two dice">Rolar dois dados</button>
 </div>
-<p class="muted">Total dos dados</p>
-<div class="dice" id="dice" aria-label="Resultados de 2 a 12"></div>
-<button type="button" id="double">Dobrar pote</button>
+<p class="muted" data-en="Dice total">Total dos dados</p>
+<div class="dice" id="dice" aria-label="Resultados de 2 a 12" data-en-label="Results from 2 to 12"></div>
+<button type="button" id="double" data-en="Double the pot">Dobrar pote</button>
 <form id="adjust">
-<input id="amount" type="number" min="0" max="999999999" step="1" required placeholder="Novo valor" aria-label="Novo valor do pote">
-<button type="submit">Definir pote</button>
+<input id="amount" type="number" min="0" max="999999999" step="1" required placeholder="Novo valor" data-en-placeholder="New total" aria-label="Novo valor do pote" data-en-label="New pot total">
+<button type="submit" data-en="Set pot">Definir pote</button>
 </form>
 </section>
 <section aria-labelledby="scoreboard">
-<h2 id="scoreboard">Ranking da partida</h2>
-<p class="muted">Quando alguém disser BANK, clique ao lado do nome.</p>
+<h2 id="scoreboard" data-en="Leaderboard">Ranking da partida</h2>
+<p class="muted" data-en="When someone calls BANK, click the button next to their name.">Quando alguém disser BANK, clique ao lado do nome.</p>
 <div id="players"></div>
 </section>
 </div>
 <section id="result" class="result" aria-labelledby="result-title" hidden>
 <div class="result-stage">
-<h2 id="result-title" tabindex="-1">Resultado final</h2>
+<h2 id="result-title" tabindex="-1" data-en="Game results">Resultado final</h2>
 <div class="trophy" aria-hidden="true"><span class="trophy-cup"></span><span class="trophy-base"></span></div>
 <p id="winner"></p>
 <div id="celebration" class="celebration" aria-hidden="true"></div>
-<div id="podium" class="podium" role="group" aria-label="Pódio"></div>
+<div id="podium" class="podium" role="group" aria-label="Pódio" data-en-label="Podium"></div>
 <button id="toggle-confetti" type="button">Pausar confetes</button>
 </div>
 <div class="result-ranking">
-<h3 id="ranking-title">Classificação final</h3>
+<h3 id="ranking-title" data-en="Final standings">Classificação final</h3>
 <ol id="ranking" aria-labelledby="ranking-title"></ol>
 </div>
 <div class="result-highlights">
-<h3 id="highlights-title">Curiosidades da partida</h3>
+<h3 id="highlights-title" data-en="Game highlights">Curiosidades da partida</h3>
 <dl id="highlights" class="highlights"></dl>
 </div>
 </section>
 <div class="row actions">
-<button id="next" class="primary">Próxima rodada</button>
-<button id="undo">Desfazer</button>
-<button id="reset">Nova sala</button>
+<button id="next" class="primary" data-en="Next round">Próxima rodada</button>
+<button id="undo" data-en="Undo">Desfazer</button>
+<button id="reset" data-en="New room">Nova sala</button>
 </div>
 </div>
 <p id="status" class="muted" role="status"></p>
@@ -477,6 +498,41 @@ input { min-width: 0; width: 100%; }
 <script>
 const byId = id => document.getElementById(id);
 const storageKey = 'na-mesa-placar-v1';
+const languageKey = 'bank-language';
+let language = 'pt';
+try {
+  if (localStorage.getItem(languageKey) === 'en') language = 'en';
+} catch {}
+
+const translate = (portuguese, english) => language === 'en' ? english : portuguese;
+const locale = () => translate('pt-BR', 'en-US');
+const number = value => value.toLocaleString(locale());
+const position = place => language === 'pt' ? place + 'º' :
+  place + (place % 100 >= 11 && place % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[place % 10] || 'th');
+
+const translatedElements = [
+  ...[...document.querySelectorAll('[data-en]')].map(element =>
+    [element, null, element.textContent, element.dataset.en]),
+  ...['placeholder', 'aria-label'].flatMap(attribute => {
+    const key = attribute === 'placeholder' ? 'data-en-placeholder' : 'data-en-label';
+    return [...document.querySelectorAll('[' + key + ']')].map(element =>
+      [element, attribute, element.getAttribute(attribute), element.getAttribute(key)]);
+  })
+];
+
+function applyLanguage() {
+  document.documentElement.lang = locale();
+  document.title = translate('BANK — Placar de dados', 'BANK — Dice Scoreboard');
+  byId('language').value = language;
+  for (const [element, attribute, portuguese, english] of translatedElements) {
+    const value = translate(portuguese, english);
+    if (attribute) element.setAttribute(attribute, value);
+    else element.textContent = value;
+  }
+  updateFullscreenLabel();
+  setConfettiPaused(byId('celebration').dataset.paused === 'true');
+}
+
 const limit = 999999999;
 const defaultRounds = 10;
 const emptyStats = () => ({ banks: 0, sevens: 0, highRolls: 0, doubles: 0, biggestBank: 0 });
@@ -515,7 +571,7 @@ function renderVirtualDice() {
   faces.replaceChildren();
   const result = byId('virtual-roll-result');
   if (!state.virtualRoll) {
-    result.textContent = 'Role os dados e registre o resultado abaixo.';
+    result.textContent = translate('Role os dados e registre o resultado abaixo.', 'Roll the dice and record the result below.');
     return;
   }
 
@@ -532,19 +588,20 @@ function renderVirtualDice() {
   }
   const total = first + second;
   result.textContent = first + ' + ' + second + ' = ' + total +
-    (first === second && state.rolls >= 3 ? ' · Registre em Dobrar pote.' : ' · Registre em ' + total + '.');
+    (first === second && state.rolls >= 3 ? translate(' · Registre em Dobrar pote.', ' · Use Double the pot.') : translate(' · Registre em ' + total + '.', ' · Select ' + total + '.'));
 }
 
 function render(message = '') {
   byId('setup').hidden = state.started;
   renderVirtualDice();
   byId('game').hidden = !state.started;
-  byId('room-title').textContent = state.room || 'Sala de dados';
+  byId('room-title').textContent = state.room || translate('Sala de dados', 'Dice room');
   byId('start').disabled = state.players.length === 0 || state.roundLimit === null;
   byId('board').hidden = state.finished;
   byId('next').hidden = state.finished;
   byId('result').hidden = !state.finished;
   if (state.finished) renderResult();
+  else byId('celebration').replaceChildren();
   const setupPlayers = byId('setup-players');
   setupPlayers.replaceChildren();
   if (!state.started) {
@@ -555,8 +612,8 @@ function render(message = '') {
       name.textContent = player.name;
       const remove = document.createElement('button');
       remove.type = 'button';
-      remove.textContent = 'Remover';
-      remove.setAttribute('aria-label', 'Remover ' + player.name);
+      remove.textContent = translate('Remover', 'Remove');
+      remove.setAttribute('aria-label', translate('Remover ', 'Remove ') + player.name);
       remove.onclick = () => {
         state.players.splice(index, 1);
         render();
@@ -567,8 +624,8 @@ function render(message = '') {
     });
   }
   byId('round').textContent = state.roundLimit
-    ? 'Rodada ' + state.round + ' de ' + state.roundLimit
-    : 'Rodada ' + state.round;
+    ? translate('Rodada ', 'Round ') + state.round + translate(' de ', ' of ') + state.roundLimit
+    : translate('Rodada ', 'Round ') + state.round;
   byId('current-player').textContent = state.players[state.turn]?.name ?? '';
   const turnOrder = byId('turn-order');
   turnOrder.replaceChildren();
@@ -578,13 +635,13 @@ function render(message = '') {
     if (index === state.turn) item.setAttribute('aria-current', 'step');
     turnOrder.append(item);
   });
-  byId('pot').textContent = state.pot.toLocaleString('pt-BR');
+  byId('pot').textContent = number(state.pot);
   byId('roll-count').textContent = state.rolls < 3
-    ? state.rolls + ' de 3 jogadas iniciais · o 7 vale 70'
-    : state.rolls + ' jogadas · o 7 encerra a rodada e duplas dobram o pote';
+    ? state.rolls + translate(' de 3 jogadas iniciais · o 7 vale 70', ' of 3 opening rolls · a 7 adds 70')
+    : state.rolls + translate(' jogadas · o 7 encerra a rodada e duplas dobram o pote', ' rolls · a 7 ends the round and doubles double the pot');
   const seven = byId('roll-seven');
   seven.dataset.danger = String(state.rolls >= 3);
-  seven.setAttribute('aria-label', state.rolls >= 3 ? '7: encerra a rodada' : '7: soma 70 pontos');
+  seven.setAttribute('aria-label', state.rolls >= 3 ? translate('7: encerra a rodada', '7: ends the round') : translate('7: soma 70 pontos', '7: adds 70 points'));
   byId('double').disabled = state.rolls < 3;
   for (const total of [2, 12]) {
     const button = byId('roll-' + total);
@@ -603,8 +660,8 @@ function render(message = '') {
     row.className = isCurrent ? 'player current' : 'player';
     const rank = document.createElement('span');
     rank.className = place === 1 && player.score > 0 ? 'rank leader' : 'rank';
-    rank.textContent = place + 'º';
-    rank.setAttribute('aria-label', place + 'º lugar');
+    rank.textContent = position(place);
+    rank.setAttribute('aria-label', position(place) + translate(' lugar', ' place'));
     const info = document.createElement('div');
     info.className = 'player-info';
     const name = document.createElement('div');
@@ -613,24 +670,24 @@ function render(message = '') {
     if (isCurrent) {
       const label = document.createElement('span');
       label.className = 'turn-label';
-      label.textContent = 'Na vez';
+      label.textContent = translate('Na vez', 'Up next');
       name.append(label);
     }
     const score = document.createElement('div');
     score.className = 'score';
-    score.textContent = player.score.toLocaleString('pt-BR') + ' pts';
+    score.textContent = number(player.score) + ' pts';
     info.append(name, score);
     const bank = document.createElement('button');
     bank.type = 'button';
     bank.dataset.bank = index;
-    bank.textContent = player.banked ? 'Guardou ' + player.banked.toLocaleString('pt-BR') : 'BANK';
+    bank.textContent = player.banked ? translate('Guardou ', 'Banked ') + number(player.banked) : 'BANK';
     bank.setAttribute('aria-label', bank.textContent + ' · ' + player.name);
     bank.disabled = Boolean(player.banked) || state.pot === 0;
     bank.onclick = () => {
       if (state.finished || bank.disabled) return;
       const everyoneBanked = state.players.every(other => other === player || other.banked > 0);
       const points = state.pot;
-      const message = player.name + ' guardou ' + points.toLocaleString('pt-BR') + ' pontos.';
+      const message = player.name + translate(' guardou ', ' banked ') + number(points) + translate(' pontos.', ' points.');
       update(() => {
         player.banked = points;
         player.score += points;
@@ -638,7 +695,7 @@ function render(message = '') {
         player.stats.biggestBank = Math.max(player.stats.biggestBank, points);
         if (everyoneBanked) advanceRound();
         else if (state.turn === index) advanceTurn();
-      }, everyoneBanked ? message + ' Todos deram BANK.' : message);
+      }, everyoneBanked ? message + translate(' Todos deram BANK.', ' Everyone banked.') : message);
     };
     row.append(rank, info, bank);
     players.append(row);
@@ -664,8 +721,8 @@ function rankPlayers() {
 function renderResult() {
   const ranked = rankPlayers();
   const winners = ranked.filter(entry => entry.place === 1);
-  const names = new Intl.ListFormat('pt-BR').format(winners.map(({ player }) => player.name));
-  byId('winner').textContent = winners.length === 1 ? names + ' venceu!' : 'Empate entre ' + names;
+  const names = new Intl.ListFormat(locale()).format(winners.map(({ player }) => player.name));
+  byId('winner').textContent = winners.length === 1 ? names + translate(' venceu!', ' wins!') : translate('Empate entre ', 'Tie between ') + names;
   renderPodium(ranked);
   renderHighlights();
   const ranking = byId('ranking');
@@ -673,7 +730,7 @@ function renderResult() {
   ranked.forEach(({ player, place }) => {
     const item = document.createElement('li');
     item.value = place;
-    item.textContent = player.name + ' · ' + player.score.toLocaleString('pt-BR') + ' pts';
+    item.textContent = player.name + ' · ' + number(player.score) + ' pts';
     ranking.append(item);
   });
 }
@@ -681,13 +738,13 @@ function renderResult() {
 function renderHighlights() {
   const highlights = byId('highlights');
   highlights.replaceChildren();
-  const list = new Intl.ListFormat('pt-BR');
+  const list = new Intl.ListFormat(locale());
   const categories = [
-    { key: 'banks', title: 'Mais chamadas de BANK', singular: 'chamada', plural: 'chamadas' },
-    { key: 'sevens', title: 'Mais resultados 7', singular: 'vez', plural: 'vezes' },
-    { key: 'highRolls', title: 'Mais totais altos (8 a 12)', singular: 'jogada', plural: 'jogadas' },
-    { key: 'doubles', title: 'Mais dobros do pote', singular: 'dobro', plural: 'dobros' },
-    { key: 'biggestBank', title: 'Maior BANK da partida', singular: 'ponto', plural: 'pontos' }
+    { key: 'banks', title: translate('Mais chamadas de BANK', 'Most BANK calls'), singular: translate('chamada', 'call'), plural: translate('chamadas', 'calls') },
+    { key: 'sevens', title: translate('Mais resultados 7', 'Most sevens rolled'), singular: translate('vez', 'roll'), plural: translate('vezes', 'rolls') },
+    { key: 'highRolls', title: translate('Mais totais altos (8 a 12)', 'Most high totals (8–12)'), singular: translate('jogada', 'roll'), plural: translate('jogadas', 'rolls') },
+    { key: 'doubles', title: translate('Mais dobros do pote', 'Most pot doubles'), singular: translate('dobro', 'double'), plural: translate('dobros', 'doubles') },
+    { key: 'biggestBank', title: translate('Maior BANK da partida', 'Biggest BANK of the game'), singular: translate('ponto', 'point'), plural: translate('pontos', 'points') }
   ];
 
   for (const { key, title, singular, plural } of categories) {
@@ -701,10 +758,10 @@ function renderHighlights() {
       const leaders = state.players.filter(player => player.stats[key] === maximum);
       details.textContent = list.format(leaders.map(player => player.name));
       const quantity = document.createElement('small');
-      quantity.textContent = maximum.toLocaleString('pt-BR') + ' ' + (maximum === 1 ? singular : plural);
+      quantity.textContent = number(maximum) + ' ' + (maximum === 1 ? singular : plural);
       details.append(quantity);
     } else {
-      details.textContent = 'Nenhum registro';
+      details.textContent = translate('Nenhum registro', 'No entries');
     }
     card.append(heading, details);
     highlights.append(card);
@@ -723,8 +780,8 @@ function renderPodium(ranked) {
     step.dataset.place = place;
     const medal = document.createElement('div');
     medal.className = 'podium-medal';
-    medal.textContent = place + 'º';
-    medal.setAttribute('aria-label', place + 'º lugar');
+    medal.textContent = position(place);
+    medal.setAttribute('aria-label', position(place) + translate(' lugar', ' place'));
     step.append(medal);
     for (const { player } of group) {
       const name = document.createElement('div');
@@ -734,13 +791,13 @@ function renderPodium(ranked) {
     }
     const points = document.createElement('div');
     points.className = 'podium-points';
-    points.textContent = group[0].player.score.toLocaleString('pt-BR') + ' pts';
+    points.textContent = number(group[0].player.score) + ' pts';
     step.append(points);
     podium.append(step);
   }
 
   const celebration = byId('celebration');
-  celebration.replaceChildren();
+  if (celebration.childElementCount) return;
   setConfettiPaused(false);
   for (let index = 0; index < 88; index++) {
     const piece = document.createElement('span');
@@ -773,7 +830,7 @@ function renderPodium(ranked) {
 
 function setConfettiPaused(paused) {
   byId('celebration').dataset.paused = String(paused);
-  byId('toggle-confetti').textContent = paused ? 'Retomar confetes' : 'Pausar confetes';
+  byId('toggle-confetti').textContent = paused ? translate('Retomar confetes', 'Resume confetti') : translate('Pausar confetes', 'Pause confetti');
 }
 
 byId('toggle-confetti').onclick = () => {
@@ -821,7 +878,7 @@ function recordRoll(total) {
     update(() => {
       state.players[state.turn].stats.sevens++;
       advanceRound(nextPlayer);
-    }, 'Saiu 7. A rodada ' + state.round + ' acabou. Quem ainda não deu BANK ficou sem pontos nesta rodada.');
+    }, translate('Saiu 7. A rodada ' + state.round + ' acabou. Quem ainda não deu BANK ficou sem pontos nesta rodada.', 'A 7 ended round ' + state.round + '. Players who hadn’t banked scored no points this round.'));
     return;
   }
   const points = total === 7 ? 70 : total;
@@ -830,7 +887,7 @@ function recordRoll(total) {
 
 function setRollPot(pot, total, message) {
   if (pot > limit) {
-    byId('status').textContent = 'O pote atingiu o limite de pontos.';
+    byId('status').textContent = translate('O pote atingiu o limite de pontos.', 'The pot reached the point limit.');
     return;
   }
   update(() => {
@@ -872,7 +929,7 @@ byId('throw-dice').onclick = () => {
 
 byId('double').onclick = () => {
   if (state.rolls < 3) return;
-  setRollPot(state.pot * 2, null, 'A dupla dobrou o pote.');
+  setRollPot(state.pot * 2, null, translate('A dupla dobrou o pote.', 'Doubles doubled the pot.'));
 };
 
 byId('adjust').onsubmit = event => {
@@ -920,16 +977,16 @@ byId('start').onclick = () => {
   byId('room-title').focus();
 };
 
-byId('next').onclick = () => update(advanceRound, 'Rodada encerrada.');
+byId('next').onclick = () => update(advanceRound, translate('Rodada encerrada.', 'Round ended.'));
 
 byId('undo').onclick = () => {
   if (!history.length) return;
   state = history.pop();
-  render('Última ação desfeita.');
+  render(translate('Última ação desfeita.', 'Last action undone.'));
 };
 
 byId('reset').onclick = () => {
-  if (state.finished || confirm('Encerrar esta partida e criar uma nova sala?')) {
+  if (state.finished || confirm(translate('Encerrar esta partida e criar uma nova sala?', 'End this game and create a new room?'))) {
     state = initialState();
     history = [];
     byId('room-name').value = state.room;
@@ -948,12 +1005,22 @@ fullscreen.onclick = async () => {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch {
-    byId('status').textContent = 'O navegador não conseguiu abrir a tela cheia.';
+    byId('status').textContent = translate('O navegador não conseguiu abrir a tela cheia.', 'The browser could not enter full screen.');
   }
 };
-document.addEventListener('fullscreenchange', () => {
-  fullscreen.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
-});
+function updateFullscreenLabel() {
+  fullscreen.textContent = document.fullscreenElement
+    ? translate('Sair da tela cheia', 'Exit full screen')
+    : translate('Tela cheia', 'Full screen');
+}
+document.addEventListener('fullscreenchange', updateFullscreenLabel);
+byId('language').onchange = event => {
+  language = event.target.value === 'en' ? 'en' : 'pt';
+  try { localStorage.setItem(languageKey, language); } catch {}
+  applyLanguage();
+  render();
+};
+applyLanguage();
 render();
 
 if (window.isSecureContext && location.protocol !== 'file:') {
