@@ -1,12 +1,12 @@
 const cachePrefix = 'bank-app-';
-const cacheName = cachePrefix + 'v3';
+const cacheName = cachePrefix + 'v4';
 const scope = self.registration.scope;
 const appUrl = new URL('./', scope).href;
 const indexUrl = new URL('index.html', scope).href;
 const files = new Set([
   appUrl,
   new URL('manifest.webmanifest', scope).href,
-  ...['logo.svg', 'logo-mark.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png']
+  ...['logo.svg?v=2', 'logo-mark.svg?v=2', 'icon-180.png?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2']
     .map(file => new URL('assets/' + file, scope).href)
 ]);
 
