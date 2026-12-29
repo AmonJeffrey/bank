@@ -88,7 +88,12 @@ section {
 #room-name,#round-limit { width: 100%; margin-top: 6px; }
 #setup-players { list-style: none; padding: 0; margin: 10px 0 16px; }
 #setup-players li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-#start { width: 100%; }
+#start, #install-bank { width: 100%; }
+.install-bank { margin-top: 10px; }
+.install-help { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--input); font-size: .875rem; line-height: 1.55; }
+.install-help h3 { margin: 0 0 6px; font-size: 1rem; }
+.install-help ol { margin: 0; padding-inline-start: 20px; }
+.install-help li + li, .install-help p { margin-top: 6px; }
 .dice-mode { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
 .dice-mode legend { padding: 0; color: var(--muted); font-size: .875rem; font-weight: 700; }
 .dice-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
@@ -353,6 +358,25 @@ input { min-width: 0; width: 100%; }
 </form>
 <ul id="setup-players"></ul>
 <button id="start" class="primary" disabled>Começar partida</button>
+<div id="install-bank-panel" class="install-bank" hidden>
+<button id="install-bank" type="button" aria-expanded="false" aria-controls="install-help">Instalar BANK</button>
+<div id="install-help" class="install-help" hidden>
+<div id="install-ios" hidden>
+<h3>Adicionar à Tela de Início no iPhone</h3>
+<ol>
+<li>Abra o BANK no <strong>Safari</strong>.</li>
+<li>Toque em <strong>Compartilhar</strong> (o quadrado com uma seta para cima). Se o botão estiver no menu da página, abra o menu primeiro.</li>
+<li>Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+<li>Ative <strong>Abrir como App da Web</strong> se a opção aparecer. Depois, toque em <strong>Adicionar</strong>.</li>
+</ol>
+<p class="muted">Se a opção estiver escondida, procure em <strong>Editar Ações</strong>, no fim do menu Compartilhar.</p>
+</div>
+<div id="install-browser" hidden>
+<h3>Instalar pelo navegador</h3>
+<p>Abra o menu do navegador e procure <strong>Instalar BANK</strong>, <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</p>
+</div>
+</div>
+</div>
 </div>
 </section>
 <div id="game" hidden>
@@ -894,6 +918,54 @@ document.addEventListener('fullscreenchange', () => {
   fullscreen.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
 });
 render();
+
+if (window.isSecureContext && location.protocol !== 'file:') {
+  const installPanel = byId('install-bank-panel');
+  const installButton = byId('install-bank');
+  const installHelp = byId('install-help');
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  let installPrompt;
+
+  installPanel.hidden = window.matchMedia('(display-mode: standalone)').matches ||
+    navigator.standalone === true;
+  byId('install-ios').hidden = !ios;
+  byId('install-browser').hidden = ios;
+
+  function showInstallHelp(show) {
+    installHelp.hidden = !show;
+    installButton.setAttribute('aria-expanded', String(show));
+  }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installPrompt = undefined;
+    installPanel.hidden = true;
+  });
+
+  installButton.onclick = async () => {
+    if (!installPrompt) {
+      showInstallHelp(installHelp.hidden);
+      return;
+    }
+    const prompt = installPrompt;
+    installPrompt = undefined;
+    showInstallHelp(false);
+    installButton.disabled = true;
+    try {
+      const { outcome } = await prompt.prompt();
+      if (outcome === 'accepted') installPanel.hidden = true;
+    } catch {
+      showInstallHelp(true);
+    } finally {
+      installButton.disabled = false;
+    }
+  };
+}
 
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(error => {
