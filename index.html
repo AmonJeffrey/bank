@@ -6,6 +6,8 @@
 <title>BANK — Placar de dados</title>
 <meta name="theme-color" content="#101526">
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <style>
 :root {
   color-scheme: dark;
@@ -892,6 +894,12 @@ document.addEventListener('fullscreenchange', () => {
   fullscreen.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
 });
 render();
+
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('O modo offline do BANK não pôde ser preparado.', error);
+  });
+}
 </script>
 </body>
 </html>
