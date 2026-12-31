@@ -1,5 +1,5 @@
 const cachePrefix = 'bank-app-';
-const cacheName = cachePrefix + 'v11';
+const cacheName = cachePrefix + 'v12';
 const scope = self.registration.scope;
 const appUrl = new URL('./', scope).href;
 const indexUrl = new URL('index.html', scope).href;

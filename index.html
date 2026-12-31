@@ -376,7 +376,7 @@ input { min-width: 0; width: 100%; }
   #roll-count { margin-bottom: 12px; }
   .turn { margin-bottom: 10px; }
   #game .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  #next { grid-column: 1 / -1; }
+  #next, #rematch { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
   section { padding: 14px; }
@@ -563,6 +563,7 @@ input { min-width: 0; width: 100%; }
 </section>
 <div class="row actions">
 <button id="next" class="primary" data-en="Next round">Próxima rodada</button>
+<button id="rematch" type="button" class="primary" data-en="Play again" hidden>Jogar de novo</button>
 <button id="undo" data-en="Undo">Desfazer</button>
 <button id="reset" data-en="New room">Nova sala</button>
 </div>
@@ -611,6 +612,7 @@ function applyLanguage() {
 const limit = 999999999;
 const defaultRounds = 10;
 const emptyStats = () => ({ banks: 0, sevens: 0, highRolls: 0, doubles: 0, biggestBank: 0 });
+const newPlayer = name => ({ name, score: 0, banked: 0, stats: emptyStats() });
 const initialState = () => ({ started: false, finished: false, room: '', diceMode: 'physical', virtualRoll: null, roundLimit: defaultRounds, round: 1, pot: 0, rolls: 0, turn: 0, players: [] });
 let state = initialState();
 let history = [];
@@ -674,6 +676,7 @@ function render(message = '') {
   byId('start').disabled = state.players.length === 0 || state.roundLimit === null;
   byId('board').hidden = state.finished;
   byId('next').hidden = state.finished;
+  byId('rematch').hidden = !state.finished;
   byId('result').hidden = !state.finished;
   if (state.finished) renderResult();
   else byId('celebration').replaceChildren();
@@ -1092,7 +1095,7 @@ byId('add-player').onsubmit = event => {
     input.focus();
     return;
   }
-  state.players.push({ name, score: 0, banked: 0, stats: emptyStats() });
+  state.players.push(newPlayer(name));
   render();
   input.value = '';
   input.focus();
@@ -1129,16 +1132,30 @@ byId('undo').onclick = () => {
   render(translate('Última ação desfeita.', 'Last action undone.'));
 };
 
+function openRoomSetup(settings) {
+  state = { ...initialState(), ...settings };
+  history = [];
+  byId('room-name').value = state.room;
+  roundLimit.value = state.roundLimit;
+  byId('name').value = '';
+  byId('amount').value = '';
+  render();
+  byId('room-name').focus();
+}
+
+byId('rematch').onclick = () => {
+  if (!state.finished) return;
+  openRoomSetup({
+    room: state.room,
+    roundLimit: state.roundLimit ?? defaultRounds,
+    diceMode: state.diceMode,
+    players: state.players.map(player => newPlayer(player.name))
+  });
+};
+
 byId('reset').onclick = () => {
   if (state.finished || confirm(translate('Encerrar esta partida e criar uma nova sala?', 'End this game and create a new room?'))) {
-    state = initialState();
-    history = [];
-    byId('room-name').value = state.room;
-    roundLimit.value = state.roundLimit;
-    byId('name').value = '';
-    byId('amount').value = '';
-    render();
-    byId('room-name').focus();
+    openRoomSetup();
   }
 };
 
