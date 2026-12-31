@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">BANK</title>
+<defs>
+  <linearGradient id="gold" x1="0.12" y1="0.02" x2="0.88" y2="1"><stop offset="0" stop-color="#fff8b3"/><stop offset="0.41" stop-color="#ffdb70"/><stop offset="0.75" stop-color="#ffc13d"/><stop offset="1" stop-color="#ec9315"/></linearGradient>
+</defs>
+<rect x="1" y="3" width="62" height="60" rx="14" fill="#ae560b" stroke="#0b1935" stroke-width="1.5"/>
+<rect x="1" y="1" width="62" height="58" rx="14" fill="url(#gold)" stroke="#132445" stroke-width="1.5"/>
+<g fill="#031331">
+<circle cx="12.4" cy="11.4" r="4.35"/>
+<circle cx="12.4" cy="49" r="4.35"/>
+<circle cx="51.6" cy="11.4" r="4.35"/>
+<circle cx="51.6" cy="49" r="4.35"/>
+<path d="M16 24L32 13L48 24V27H16ZM20 30H25V40H20ZM29.5 30H34.5V40H29.5ZM39 30H44V40H39ZM19 43H45V47.5H19Z"/>
+</g>
+</svg>
