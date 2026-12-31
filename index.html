@@ -400,6 +400,28 @@ input { min-width: 0; width: 100%; }
   .podium[data-full="true"] .podium-step { grid-area: auto; }
   .podium-step, .podium-step[data-place] { min-height: 0; }
 }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
+  main { padding-inline: 12px; }
+  header { min-height: 52px; padding-block: 5px; }
+  .brand { width: 126px; }
+  .setup, .board { gap: 10px; }
+  .setup { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); margin-top: 10px; }
+  .setup-art { min-height: 100%; max-height: none; border-right: 1px solid var(--line); border-bottom: 0; }
+  .dice-art { transform: rotate(-9deg) scale(.69); }
+  .setup-content { padding: 16px; }
+  .board { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; margin-top: 8px; }
+  #room-title { margin-top: 10px; font-size: 1.55rem; }
+  .board section { padding: 12px; }
+  #round { margin-bottom: 5px; }
+  #pot { font-size: clamp(2.7rem, 15vh, 4.5rem); margin-block: 2px 8px; }
+  #roll-count, .turn { margin-bottom: 8px; }
+  .turn { padding: 5px 8px; }
+  .turn-order { margin-bottom: 5px; }
+  .virtual-roller { padding: 8px; margin-bottom: 8px; }
+  #players { margin-top: 8px; }
+  .player { padding: 7px 8px; }
+  #game .actions { display: flex; }
+}
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
   .die, .setup-art::after, .virtual-faces.is-rolling .virtual-die { animation: none; }
@@ -418,6 +440,7 @@ input { min-width: 0; width: 100%; }
 <option value="pt" lang="pt-BR">Português</option>
 <option value="en" lang="en">English</option>
 </select>
+<button id="sound-toggle" type="button" aria-pressed="true">Som ligado</button>
 <button id="fullscreen" hidden>Tela cheia</button>
 </div>
 </header>
@@ -581,6 +604,7 @@ function applyLanguage() {
     else element.textContent = value;
   }
   updateFullscreenLabel();
+  updateSoundLabel();
   setConfettiPaused(byId('celebration').dataset.paused === 'true');
 }
 
@@ -747,6 +771,7 @@ function render(message = '') {
         if (everyoneBanked) advanceRound();
         else if (state.turn === index) advanceTurn();
       }, everyoneBanked ? message + translate(' Todos deram BANK.', ' Everyone banked.') : message);
+      playEffect('bank-call');
     };
     row.append(rank, info, bank);
     players.append(row);
@@ -930,6 +955,7 @@ function recordRoll(total) {
       state.players[state.turn].stats.sevens++;
       advanceRound(nextPlayer);
     }, translate('Saiu 7. A rodada ' + state.round + ' acabou. Quem ainda não deu BANK ficou sem pontos nesta rodada.', 'A 7 ended round ' + state.round + '. Players who hadn’t banked scored no points this round.'));
+    playEffect('seven-bust');
     return;
   }
   const points = total === 7 ? 70 : total;
@@ -951,6 +977,7 @@ function setRollPot(pot, total, message) {
     state.pot = pot;
     advanceTurn();
   }, message);
+  if (total === 7) playEffect('seven-bonus');
 }
 
 for (let total = 2; total <= 12; total++) {
@@ -979,30 +1006,48 @@ introMotion.onclick = () => {
   introMotion.setAttribute('aria-pressed', String(paused));
 };
 
-let diceAudioContext;
-let diceImpact;
+let audioContext;
+const soundBuffers = new Map();
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem('bank-sound') !== 'off'; } catch {}
 
-async function playDiceImpact() {
+function updateSoundLabel() {
+  const button = byId('sound-toggle');
+  button.textContent = soundEnabled ? translate('Som ligado', 'Sound on') : translate('Som desligado', 'Sound off');
+  button.setAttribute('aria-pressed', String(soundEnabled));
+}
+
+byId('sound-toggle').onclick = () => {
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem('bank-sound', soundEnabled ? 'on' : 'off'); } catch {}
+  updateSoundLabel();
+};
+
+async function playEffect(name) {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContext) return;
+  if (!soundEnabled || !AudioContext) return;
   try {
-    diceAudioContext ??= new AudioContext();
-    const ready = diceAudioContext.resume();
-    diceImpact ??= fetch('assets/dice-impact.wav')
-      .then(response => {
-        if (!response.ok) throw new Error('Dice audio unavailable');
-        return response.arrayBuffer();
-      })
-      .then(bytes => diceAudioContext.decodeAudioData(bytes));
-    const [buffer] = await Promise.all([diceImpact, ready]);
-    const sound = diceAudioContext.createBufferSource();
-    const volume = diceAudioContext.createGain();
+    audioContext ??= new AudioContext();
+    const ready = audioContext.resume();
+    if (!soundBuffers.has(name)) {
+      const decoded = fetch('assets/' + name + '.wav')
+        .then(response => {
+          if (!response.ok) throw new Error('Audio unavailable');
+          return response.arrayBuffer();
+        })
+        .then(bytes => audioContext.decodeAudioData(bytes));
+      soundBuffers.set(name, decoded);
+    }
+    const [buffer] = await Promise.all([soundBuffers.get(name), ready]);
+    if (!soundEnabled) return;
+    const sound = audioContext.createBufferSource();
+    const volume = audioContext.createGain();
     sound.buffer = buffer;
     volume.gain.value = 0.5;
-    sound.connect(volume).connect(diceAudioContext.destination);
+    sound.connect(volume).connect(audioContext.destination);
     sound.start();
   } catch {
-    diceImpact = undefined;
+    soundBuffers.delete(name);
   }
 }
 
@@ -1013,7 +1058,7 @@ byId('throw-dice').onclick = () => {
   const faces = byId('virtual-faces');
   faces.classList.add('is-rolling');
   render();
-  playDiceImpact();
+  playEffect('dice-impact');
   const rollButton = byId('throw-dice');
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     rollButton.disabled = true;
