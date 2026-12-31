@@ -1,5 +1,5 @@
 const cachePrefix = 'bank-app-';
-const cacheName = cachePrefix + 'v9';
+const cacheName = cachePrefix + 'v10';
 const scope = self.registration.scope;
 const appUrl = new URL('./', scope).href;
 const indexUrl = new URL('index.html', scope).href;
@@ -10,7 +10,7 @@ const files = new Set([
   ...[
     'logo.svg', 'favicon.svg', 'favicon.ico', 'icon-180.png',
     'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'
-  ].map(file => new URL('assets/classic/' + file, scope).href)
+  ].map(file => new URL('assets/bank-3d/' + file, scope).href)
 ]);
 
 self.addEventListener('install', event => {
