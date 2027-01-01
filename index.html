@@ -55,63 +55,101 @@ section {
   margin-top: clamp(22px, 7vh, 70px); padding: 0; overflow: hidden;
   box-shadow: 0 24px 65px #05081660;
 }
-.setup-art {
-  position: relative; display: grid; place-items: center; min-height: 420px;
-  overflow: hidden; border-right: 1px solid var(--line);
-  background:
-    radial-gradient(ellipse at 48% 48%, #7266b33b, transparent 64%),
-    repeating-linear-gradient(0deg, #bbc4ef15 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(90deg, #bbc4ef15 0 1px, transparent 1px 32px),
-    #202645;
-}
-.setup-art::before, .setup-art::after {
-  content: ""; position: absolute; width: 66%; max-width: 450px; aspect-ratio: 1;
-  border: 1px solid #f6d7816e; border-radius: 50%; pointer-events: none;
-}
-.setup-art::before { box-shadow: 0 0 54px #edba4924, inset 0 0 50px #edba4920; }
-.setup-art::after { width: 51%; max-width: 345px; border-style: dashed; animation: table-orbit 22s linear infinite; }
-.dice-art { position: relative; z-index: 1; width: 245px; height: 200px; transform: rotate(-9deg); perspective: 750px; }
-.dice-art::before {
-  content: ""; position: absolute; inset: 76% 4% 0;
-  border-radius: 50%; background: #0b0d20; filter: blur(14px); opacity: .65;
-}
-.die {
-  position: absolute; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  place-items: center; width: 122px; height: 122px; padding: 17px;
-  border-radius: 22px; color: var(--ink);
-  box-shadow: inset 0 -8px 0 #17152642, inset 0 2px 0 #ffffff80, 0 22px 28px #070a1b88;
-  transform: rotate(var(--rest));
-  animation: dice-arrival 1.04s cubic-bezier(.18,.72,.25,1) var(--arrival) both,
-    dice-bob 2.8s ease-in-out var(--idle) infinite;
-}
-.die:first-child {
-  --rest: 19deg; --arrival: 60ms; --idle: 1.2s; --entry: 64px; --spin: 155deg;
-  top: 0; right: 0; background: linear-gradient(145deg, #ffffff, #cbd0f3);
-}
-.die:last-child {
-  --rest: -10deg; --arrival: 200ms; --idle: 1.55s; --entry: -64px; --spin: -145deg;
-  bottom: 0; left: 0; background: linear-gradient(145deg, #fff0b7, #e7ad4a);
-}
-@keyframes dice-arrival {
-  0% { opacity: 0; transform: translate3d(var(--entry), -76px, -100px) rotate(var(--spin)) rotateX(55deg) scale(.65); }
-  19% { opacity: 1; }
-  64% { transform: translate3d(0, 8px, 0) rotate(calc(var(--rest) - 7deg)) scale(1.03, .94); }
-  82% { transform: translate3d(0, -8px, 0) rotate(calc(var(--rest) + 3deg)); }
-  100% { transform: rotate(var(--rest)); }
-}
-@keyframes dice-bob {
-  0%, 100% { transform: rotate(var(--rest)); }
-  50% { transform: translateY(-7px) rotate(calc(var(--rest) + 3deg)); }
-}
-@keyframes table-orbit { to { transform: rotate(1turn); } }
 .setup-visual { position: relative; min-width: 0; display: grid; }
-#toggle-intro-motion { position: absolute; z-index: 2; right: 12px; bottom: 12px; font-size: .8rem; background: #141a2eef; }
-.setup-visual[data-paused="true"] .die, .setup-visual[data-paused="true"] .setup-art::after { animation-play-state: paused; }
-.die i { width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
-.die i:nth-child(2) { grid-area: 1 / 3; }
-.die i:nth-child(3) { grid-area: 2 / 2; }
-.die i:nth-child(4) { grid-area: 3 / 1; }
-.die i:nth-child(5), .die:last-child i:nth-child(2) { grid-area: 3 / 3; }
+.setup-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+  overflow: hidden;
+  isolation: isolate;
+  border-right: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 32%, #345478 0%, #182b48 45%, #0b1428 85%);
+}
+.setup-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(120deg, transparent 0 4px, #c3ddff0a 4px 5px);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000, transparent 75%);
+}
+.dice-art {
+  --die-size: clamp(68px, 9vw, 128px);
+  --half-die: calc(var(--die-size) / 2);
+  position: absolute;
+  inset: 0;
+  perspective: 740px;
+  perspective-origin: 50% 44%;
+}
+.dice-table {
+  position: absolute;
+  left: 10%; right: 10%; top: 42%; height: 36%;
+  min-height: 38px;
+  border: 1px solid #d9ae6580;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 32%, #54778a 0%, #284958 42%, #15293a 74%);
+  box-shadow: inset 0 0 0 5px #101e37aa, inset 0 0 0 6px #e6b66d45, 0 9px 0 #111b2d, 0 29px 34px #050b19b0;
+}
+.dice-table::after {
+  content: ""; position: absolute; inset: 12%; border: 1px solid #e6b66d32; border-radius: 50%;
+}
+.die-shadow {
+  position: absolute; top: 60%; width: 27%; height: 12%;
+  border-radius: 50%; background: #070d1e90; filter: blur(10px);
+  animation: die-shadow-shift 6s ease-in-out infinite;
+}
+.die-shadow--gold { left: 18%; }
+.die-shadow--ivory { right: 15%; top: 56%; animation-direction: reverse; }
+.die {
+  position: absolute;
+  width: var(--die-size); height: var(--die-size);
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt));
+  animation: showcase-die 6s ease-in-out infinite;
+}
+.die--gold {
+  left: 36%; top: 48%;
+  --pitch: -23deg; --yaw: 29deg; --tilt: -14deg; --lift: -13px;
+  --face-light: #fff0ad; --face-dark: #d3923c; --side: #a45e27; --pip: #302336;
+}
+.die--ivory {
+  left: 65%; top: 44%;
+  --pitch: -28deg; --yaw: -27deg; --tilt: 13deg; --lift: -17px;
+  --face-light: #fffdf0; --face-dark: #c6d2e6; --side: #8290b0; --pip: #25324b;
+  animation-direction: reverse;
+}
+.die-face {
+  position: absolute; inset: 0; display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center;
+  padding: 12%;
+  border-radius: 16%;
+  backface-visibility: hidden;
+  background: linear-gradient(142deg, var(--face-light), var(--face-dark));
+  box-shadow: inset 0 0 0 1px #fff7, inset 2px 2px 6px #fff5, inset -3px -3px 8px #14213f45;
+}
+.die-face--front { transform: translateZ(var(--half-die)); }
+.die-face--back { transform: rotateY(180deg) translateZ(var(--half-die)); }
+.die-face--right { transform: rotateY(90deg) translateZ(var(--half-die)); }
+.die-face--left { transform: rotateY(-90deg) translateZ(var(--half-die)); }
+.die-face--top { transform: rotateX(90deg) translateZ(var(--half-die)); }
+.die-face--bottom { transform: rotateX(-90deg) translateZ(var(--half-die)); }
+.die-face--right, .die-face--left, .die-face--bottom {
+  background: linear-gradient(140deg, var(--face-dark), var(--side));
+}
+.die-face i {
+  display: block; width: 52%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--pip); box-shadow: inset 0 2px 3px #0008, 0 1px 0 #fff7;
+}
+@keyframes showcase-die {
+  0%, 100% { transform: translate(-50%, -50%) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt)); }
+  50% { transform: translate(-50%, calc(-50% + var(--lift))) rotateX(calc(var(--pitch) - 15deg)) rotateY(calc(var(--yaw) + 27deg)) rotateZ(calc(var(--tilt) + 8deg)); }
+}
+@keyframes die-shadow-shift { 50% { transform: scale(.84); opacity: .62; } }
+#toggle-intro-motion {
+  position: absolute; z-index: 2; right: 12px; bottom: 12px; min-height: 40px;
+  font-size: .78rem; background: #121d33ee; border-color: #8390ad;
+}
+.setup-visual[data-paused="true"] :is(.die, .die-shadow) { animation-play-state: paused; }
 .setup-content { padding: clamp(20px, 5vw, 52px); }
 #setup-title, #result-title { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; }
 .setup-content > p { margin-top: 10px; line-height: 1.55; }
@@ -368,9 +406,9 @@ input { min-width: 0; width: 100%; }
   .setup, .board { grid-template-columns: minmax(0, 1fr); }
   .setup { margin-top: 16px; }
   .setup-art { min-height: 132px; max-height: 144px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .setup-art::before { width: 275px; }
-  .setup-art::after { width: 210px; }
-  .dice-art { transform: rotate(-9deg) scale(.56); }
+  .dice-art { --die-size: clamp(48px, 11vw, 68px); }
+  .dice-table { left: 15%; right: 15%; }
+  #toggle-intro-motion { bottom: 7px; right: 7px; }
   #room-title { margin-top: 16px; }
   #pot { font-size: clamp(3.25rem, 15vw, 6rem); margin-bottom: 10px; }
   #roll-count { margin-bottom: 12px; }
@@ -407,7 +445,7 @@ input { min-width: 0; width: 100%; }
   .setup, .board { gap: 10px; }
   .setup { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); margin-top: 10px; }
   .setup-art { min-height: 100%; max-height: none; border-right: 1px solid var(--line); border-bottom: 0; }
-  .dice-art { transform: rotate(-9deg) scale(.69); }
+  .dice-art { --die-size: clamp(48px, 8vw, 82px); }
   .setup-content { padding: 16px; }
   .board { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; margin-top: 8px; }
   #room-title { margin-top: 10px; font-size: 1.55rem; }
@@ -424,7 +462,7 @@ input { min-width: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
-  .die, .setup-art::after, .virtual-faces.is-rolling .virtual-die { animation: none; }
+  .die, .die-shadow, .virtual-faces.is-rolling .virtual-die { animation: none; }
   #toggle-intro-motion { display: none; }
   #winner, .trophy, .result-stage::before, .podium-step, .celebration span { animation: none; }
   .celebration, #toggle-confetti { display: none; }
@@ -448,8 +486,25 @@ input { min-width: 0; width: 100%; }
 <div class="setup-visual" id="setup-visual">
 <div class="setup-art" aria-hidden="true">
 <div class="dice-art">
-<span class="die"><i></i><i></i><i></i><i></i><i></i></span>
-<span class="die"><i></i><i></i><i></i></span>
+<div class="dice-table"></div>
+<div class="die-shadow die-shadow--gold"></div>
+<div class="die-shadow die-shadow--ivory"></div>
+<div class="die die--gold">
+<div class="die-face die-face--front"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--back"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--right"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--left"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--top"><i style="grid-area:2/2"></i></div>
+<div class="die-face die-face--bottom"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+</div>
+<div class="die die--ivory">
+<div class="die-face die-face--front"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--back"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--right"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--left"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--top"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+<div class="die-face die-face--bottom"><i style="grid-area:2/2"></i></div>
+</div>
 </div>
 </div>
 <button id="toggle-intro-motion" type="button" aria-pressed="false" data-en="Pause animation">Pausar animação</button>
