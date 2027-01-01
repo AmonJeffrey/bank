@@ -774,7 +774,7 @@ function render(message = '') {
         if (everyoneBanked) advanceRound();
         else if (state.turn === index) advanceTurn();
       }, everyoneBanked ? message + translate(' Todos deram BANK.', ' Everyone banked.') : message);
-      playEffect('bank-call');
+      playEffect('bank-call.mp3');
     };
     row.append(rank, info, bank);
     players.append(row);
@@ -958,7 +958,7 @@ function recordRoll(total) {
       state.players[state.turn].stats.sevens++;
       advanceRound(nextPlayer);
     }, translate('Saiu 7. A rodada ' + state.round + ' acabou. Quem ainda não deu BANK ficou sem pontos nesta rodada.', 'A 7 ended round ' + state.round + '. Players who hadn’t banked scored no points this round.'));
-    playEffect('seven-bust');
+    playEffect('seven-bust.mp3');
     return;
   }
   const points = total === 7 ? 70 : total;
@@ -980,7 +980,7 @@ function setRollPot(pot, total, message) {
     state.pot = pot;
     advanceTurn();
   }, message);
-  if (total === 7) playEffect('seven-bonus');
+  if (total === 7) playEffect('seven-bonus.mp3');
 }
 
 for (let total = 2; total <= 12; total++) {
@@ -1033,7 +1033,7 @@ async function playEffect(name) {
     audioContext ??= new AudioContext();
     const ready = audioContext.resume();
     if (!soundBuffers.has(name)) {
-      const decoded = fetch('assets/' + name + '.wav')
+      const decoded = fetch('assets/' + name)
         .then(response => {
           if (!response.ok) throw new Error('Audio unavailable');
           return response.arrayBuffer();
@@ -1061,7 +1061,7 @@ byId('throw-dice').onclick = () => {
   const faces = byId('virtual-faces');
   faces.classList.add('is-rolling');
   render();
-  playEffect('dice-impact');
+  playEffect('dice-impact.wav');
   const rollButton = byId('throw-dice');
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     rollButton.disabled = true;
