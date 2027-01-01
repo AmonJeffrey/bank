@@ -71,7 +71,7 @@ section {
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: 43% 49%;
+  object-position: 50% 44%;
 }
 .setup-art::after {
   content: "";
@@ -346,7 +346,7 @@ input { min-width: 0; width: 100%; }
   .setup, .board { grid-template-columns: minmax(0, 1fr); }
   .setup { margin-top: 16px; }
   .setup-art { min-height: clamp(166px, 42vw, 230px); border-right: 0; border-bottom: 1px solid var(--line); }
-  .setup-art video { object-position: 50% 44%; }
+  .setup-art video { object-position: 50% 32%; }
   #toggle-intro-motion { bottom: 7px; right: 7px; }
   #room-title { margin-top: 16px; }
   #pot { font-size: clamp(3.25rem, 15vw, 6rem); margin-bottom: 10px; }
@@ -384,7 +384,7 @@ input { min-width: 0; width: 100%; }
   .setup, .board { gap: 10px; }
   .setup { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); margin-top: 10px; }
   .setup-art { min-height: 100%; max-height: none; border-right: 1px solid var(--line); border-bottom: 0; }
-  .setup-art video { object-position: 42% 45%; }
+  .setup-art video { object-position: 50% 40%; }
   .setup-content { padding: 16px; }
   .board { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; margin-top: 8px; }
   #room-title { margin-top: 10px; font-size: 1.55rem; }
@@ -424,8 +424,7 @@ input { min-width: 0; width: 100%; }
 <section class="setup" id="setup" aria-labelledby="setup-title" hidden>
 <div class="setup-visual" id="setup-visual">
 <div class="setup-art" aria-hidden="true">
-<!-- Dice footage: Clément Proust / Pexels, video 40321382. -->
-<video id="intro-video" data-src="assets/dice-intro.mp4" poster="assets/dice-intro.jpg" muted loop playsinline preload="none" tabindex="-1"></video>
+<video id="intro-video" data-src="assets/dice-intro.mp4?v=2" poster="assets/dice-intro.jpg?v=2" muted loop playsinline preload="none" tabindex="-1"></video>
 </div>
 <button id="toggle-intro-motion" type="button" aria-pressed="false" data-en="Pause animation">Pausar animação</button>
 </div>
