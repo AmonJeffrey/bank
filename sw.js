@@ -1,13 +1,13 @@
 const cachePrefix = 'bank-app-';
-const cacheName = cachePrefix + 'v18';
+const cacheName = cachePrefix + 'v19';
 const scope = self.registration.scope;
 const appUrl = new URL('./', scope).href;
 const indexUrl = new URL('index.html', scope).href;
 const files = new Set([
   appUrl,
   new URL('manifest.webmanifest', scope).href,
-  new URL('assets/dice-intro.mp4?v=2', scope).href,
-  new URL('assets/dice-intro.jpg?v=2', scope).href,
+  new URL('assets/dice-intro.mp4?v=3', scope).href,
+  new URL('assets/dice-intro.jpg?v=3', scope).href,
   ...['dice-impact.wav', 'bank-call.mp3', 'seven-bonus.mp3', 'seven-bust.mp3']
     .map(name => new URL('assets/' + name, scope).href),
   ...[
