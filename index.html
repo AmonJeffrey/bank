@@ -300,43 +300,12 @@ input { min-width: 0; width: 100%; }
 .highlight dt { color: #bfcbe5; font-size: .82rem; }
 .highlight dd { margin: 0; color: #f1d49b; font-weight: 750; overflow-wrap: anywhere; }
 .highlight small { display: block; margin-top: 1px; color: #c1cbe0; font-weight: 500; }
-.celebration { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; container-type: size; }
-.celebration span { position: absolute; top: -12px; left: var(--x); width: var(--size); height: calc(var(--size) * 1.45); border-radius: 2px; background: var(--accent); animation: confetti-drop var(--duration) linear var(--delay) infinite; }
-.celebration span:nth-child(3n) { background: #b4bcfa; }
-.celebration span:nth-child(3n + 1) { background: #f1ac9b; }
-.celebration span:nth-child(5n) { background: #eef1ff; }
-.celebration .confetti-burst {
-  --spread: 1;
-  top: clamp(105px, 19vw, 182px);
-  opacity: 0;
-  animation: confetti-burst 4.8s var(--delay) infinite;
+.celebration {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%;
+  opacity: .76; pointer-events: none;
 }
-.celebration[data-paused="true"] span { animation-play-state: paused; }
 @keyframes champion-reveal { from { opacity: 0; transform: translateY(10px); } }
 @keyframes podium-rise { from { opacity: 0; transform: translateY(30px); } }
-@keyframes confetti-burst {
-  0% { opacity: 0; transform: translate(0, 0) scale(.35); animation-timing-function: cubic-bezier(.12,.65,.28,1); }
-  3% { opacity: 1; }
-  13% {
-    opacity: 1;
-    transform: translate(calc(var(--burst-x) * var(--spread) * .72), calc(var(--burst-y) * var(--spread))) rotate(160deg);
-    animation-timing-function: ease-in;
-  }
-  34% { opacity: .75; }
-  47%, 100% {
-    opacity: 0;
-    transform: translate(calc(var(--burst-x) * var(--spread)), var(--fall)) rotate(var(--spin)) scale(.7);
-  }
-}
-@keyframes confetti-drop {
-  from { opacity: 0; transform: translateY(0) rotate(0); }
-  12%, 72% { opacity: .82; }
-  to {
-    opacity: 0;
-    transform: translate(var(--drift), 520px) rotate(var(--spin));
-    transform: translate(var(--drift), calc(100cqh + 12px)) rotate(var(--spin));
-  }
-}
 .actions { margin-top: 16px; justify-content: flex-start; }
 #status { min-height: 1.5em; margin-top: 14px; }
 @media (min-width: 741px) {
@@ -398,8 +367,6 @@ input { min-width: 0; width: 100%; }
   .dice { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .player { gap: 8px; padding: 9px; }
   .player button { padding-inline: 8px; max-width: 10ch; }
-  .celebration span:not(.confetti-burst):nth-child(n + 61) { display: none; }
-  .celebration .confetti-burst { --spread: .56; }
 }
 @media (max-width: 380px) {
   .setup-fields { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -439,7 +406,7 @@ input { min-width: 0; width: 100%; }
   button { transition: none; }
   .virtual-faces.is-rolling .virtual-die { animation: none; }
   #toggle-intro-motion { display: none; }
-  #winner, .trophy, .result-stage::before, .podium-step, .celebration span { animation: none; }
+  #winner, .trophy, .result-stage::before, .podium-step { animation: none; }
   .celebration, #toggle-confetti { display: none; }
 }
 </style>
@@ -560,7 +527,7 @@ input { min-width: 0; width: 100%; }
 <h2 id="result-title" tabindex="-1" data-en="Game results">Resultado final</h2>
 <p id="winner"></p>
 </div>
-<div id="celebration" class="celebration" aria-hidden="true"></div>
+<canvas id="celebration" class="celebration" aria-hidden="true"></canvas>
 <div id="podium" class="podium" role="group" aria-label="Pódio" data-en-label="Podium"></div>
 <div class="result-actions">
 <button id="rematch" type="button" class="primary" data-en="Play again" hidden>Jogar de novo</button>
@@ -690,14 +657,20 @@ function render(message = '') {
   }
   renderVirtualDice();
   byId('game').hidden = !state.started;
-  byId('room-title').textContent = state.room || translate('Sala de dados', 'Dice room');
+  const roomTitle = byId('room-title');
+  roomTitle.hidden = state.finished;
+  roomTitle.textContent = state.room || translate('Sala de dados', 'Dice room');
   byId('start').disabled = state.players.length === 0 || state.roundLimit === null;
   byId('board').hidden = state.finished;
   byId('next').hidden = state.finished;
   byId('rematch').hidden = !state.finished;
   byId('result').hidden = !state.finished;
-  if (state.finished) renderResult();
-  else byId('celebration').replaceChildren();
+  if (state.finished) {
+    renderResult();
+    setConfettiPaused(confettiCanvas.dataset.paused === 'true');
+  } else {
+    resetConfetti();
+  }
   const setupPlayers = byId('setup-players');
   setupPlayers.replaceChildren();
   if (!state.started) {
@@ -903,46 +876,127 @@ function renderPodium(ranked) {
     podium.append(step);
   }
 
-  const celebration = byId('celebration');
-  if (celebration.childElementCount) return;
-  setConfettiPaused(false);
-  for (let index = 0; index < 88; index++) {
-    const piece = document.createElement('span');
-    piece.style.setProperty('--x', (2 + (index * 29) % 97) + '%');
-    piece.style.setProperty('--delay', -((index * 613) % 5200) + 'ms');
-    piece.style.setProperty('--duration', (4200 + (index % 9) * 290) + 'ms');
-    piece.style.setProperty('--size', (5 + index % 5) + 'px');
-    piece.style.setProperty('--drift', ((index % 9) - 4) * 18 + 'px');
-    piece.style.setProperty('--spin', (index % 2 === 0 ? 540 : -450) + 'deg');
-    celebration.append(piece);
+}
+
+const confettiCanvas = byId('celebration');
+const confettiMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const confettiColors = [
+  ['#f5d99b', '#af7e37'], ['#fff1c8', '#cca76b'], ['#d3dfed', '#869abb'],
+  ['#c5a668', '#856034'], ['#c9a68f', '#926653']
+];
+let confettiContext;
+let confettiFrame = null;
+let confettiTime;
+let nextBurst = 0;
+let nextFall = 0;
+let confetti = [];
+
+function createConfetti(x, y, vx, vy) {
+  const colors = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+  const width = 3 + Math.random() * 4;
+  return {
+    x, y, vx, vy, width, height: width * (1.4 + Math.random() * 1.05), colors,
+    angle: Math.random() * Math.PI * 2, spin: (Math.random() - .5) * 5,
+    phase: Math.random() * Math.PI * 2, flutter: 3 + Math.random() * 6
+  };
+}
+
+function renderConfetti(time) {
+  confettiFrame = null;
+  const width = confettiCanvas.clientWidth;
+  const height = confettiCanvas.clientHeight;
+  if (!width || !height) return;
+  const scale = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(width * scale);
+  const h = Math.round(height * scale);
+  if (confettiCanvas.width !== w || confettiCanvas.height !== h) {
+    confettiCanvas.width = w;
+    confettiCanvas.height = h;
+  }
+  const ctx = confettiContext;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const step = confettiTime === undefined ? 0 : Math.min((time - confettiTime) / 1000, .04);
+  confettiTime = time;
+
+  nextBurst -= step;
+  nextFall -= step;
+  if (nextBurst <= 0) {
+    const count = width < 540 ? 15 : 23;
+    for (const side of [-1, 1]) {
+      for (let index = 0; index < count; index++) {
+        const speed = 75 + Math.random() * Math.min(185, width * .34);
+        const angle = .48 + Math.random() * 1.2;
+        const x = width * (side < 0 ? .12 : .88);
+        confetti.push(createConfetti(x, height * .65, -side * Math.cos(angle) * speed, -Math.sin(angle) * speed));
+      }
+    }
+    nextBurst = 4.6;
+  }
+  if (nextFall <= 0) {
+    confetti.push(createConfetti(width * Math.random(), -12, (Math.random() - .5) * 33, 22 + Math.random() * 24));
+    nextFall = width < 540 ? .15 : .085;
   }
 
-  for (const side of [-1, 1]) {
-    for (let index = 0; index < 20; index++) {
-      const piece = document.createElement('span');
-      piece.className = 'confetti-burst';
-      const angle = (index / 19) * Math.PI;
-      const distance = 95 + index % 5 * 24;
-      piece.style.setProperty('--x', side === -1 ? '27%' : '73%');
-      piece.style.setProperty('--delay', (side === -1 ? 180 : 420) + 'ms');
-      piece.style.setProperty('--burst-x', Math.round(Math.cos(angle) * distance + side * 40) + 'px');
-      piece.style.setProperty('--burst-y', Math.round(-Math.sin(angle) * distance - 24) + 'px');
-      piece.style.setProperty('--fall', (110 + index % 7 * 20) + 'px');
-      piece.style.setProperty('--size', (5 + index % 5) + 'px');
-      piece.style.setProperty('--spin', side * (270 + index * 24) + 'deg');
-      celebration.append(piece);
-    }
+  for (const piece of confetti) {
+    piece.phase += piece.flutter * step;
+    piece.angle += piece.spin * step;
+    const tilt = Math.cos(piece.phase);
+    piece.vx += (Math.sin(piece.phase) * 35 - piece.vx * .63) * step;
+    piece.vy += (165 - piece.vy * (1.0 + Math.abs(tilt) * .55)) * step;
+    piece.x += piece.vx * step;
+    piece.y += piece.vy * step;
+    ctx.save();
+    ctx.translate(piece.x, piece.y);
+    ctx.rotate(piece.angle);
+    ctx.scale(Math.max(.1, Math.abs(tilt)), 1);
+    ctx.fillStyle = piece.colors[tilt >= 0 ? 0 : 1];
+    ctx.fillRect(-piece.width / 2, -piece.height / 2, piece.width, piece.height);
+    ctx.globalAlpha = .46 * Math.abs(tilt);
+    ctx.fillStyle = '#fff5de';
+    ctx.fillRect(-piece.width / 2, -piece.height / 2, piece.width, Math.max(1, piece.height * .13));
+    ctx.restore();
   }
+  confetti = confetti.filter(piece => piece.y < height + 20 && piece.x > -45 && piece.x < width + 45);
+  confettiFrame = requestAnimationFrame(renderConfetti);
+}
+
+function stopConfetti() {
+  if (confettiFrame !== null) cancelAnimationFrame(confettiFrame);
+  confettiFrame = null;
+  confettiTime = undefined;
+}
+
+function resetConfetti() {
+  stopConfetti();
+  confetti = [];
+  nextBurst = 0;
+  nextFall = 0;
+  confettiCanvas.dataset.paused = 'false';
+  if (confettiContext) confettiContext.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+}
+
+function syncConfetti() {
+  if (!state.finished || document.hidden || confettiMotion.matches || confettiCanvas.dataset.paused === 'true') {
+    stopConfetti();
+    return;
+  }
+  if (confettiFrame !== null) return;
+  confettiContext ??= confettiCanvas.getContext('2d');
+  if (confettiContext) confettiFrame = requestAnimationFrame(renderConfetti);
 }
 
 function setConfettiPaused(paused) {
-  byId('celebration').dataset.paused = String(paused);
+  confettiCanvas.dataset.paused = String(paused);
   byId('toggle-confetti').textContent = paused ? translate('Retomar confetes', 'Resume confetti') : translate('Pausar confetes', 'Pause confetti');
+  syncConfetti();
 }
 
 byId('toggle-confetti').onclick = () => {
-  setConfettiPaused(byId('celebration').dataset.paused !== 'true');
+  setConfettiPaused(confettiCanvas.dataset.paused !== 'true');
 };
+confettiMotion.addEventListener('change', syncConfetti);
+document.addEventListener('visibilitychange', syncConfetti);
 
 function update(change, message) {
   if (state.finished) return;
