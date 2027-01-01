@@ -98,29 +98,28 @@ section {
 .die-shadow {
   position: absolute; top: 57%; width: 28%; height: 12%;
   border-radius: 50%; background: radial-gradient(ellipse, #080d18e8 8%, #080d1800 70%); filter: blur(4px);
-  animation: die-shadow-shift 6s ease-in-out infinite;
+  animation: table-throw-shadow 5.8s linear var(--delay, 0ms) infinite;
 }
-.die-shadow--gold { left: 18%; }
-.die-shadow--ivory { right: 15%; top: 54%; animation-direction: reverse; }
+.die-shadow--gold { left: 22%; --release-x: -65px; }
+.die-shadow--ivory { right: 16%; top: 54%; --release-x: 75px; --delay: 130ms; }
 .die {
   position: absolute;
   width: var(--die-size); height: var(--die-size);
   transform-style: preserve-3d;
   transform: translate(-50%, -50%) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt));
-  animation: showcase-die 6s ease-in-out infinite;
+  animation: table-throw 5.8s linear var(--delay, 0ms) infinite both;
 }
 .die--gold {
   left: 36%; top: 48%;
-  --pitch: -26deg; --yaw: 31deg; --tilt: -12deg; --lift: -8px;
+  --pitch: -26deg; --yaw: 31deg; --tilt: -12deg; --release-x: clamp(-100px, -11vw, -35px); --spin: -1;
   --face-light: #fff1b4; --face-mid: #e6ad50; --face-dark: #af681e; --side: #6d3615;
   --edge-light: #ffe5a0; --edge-dark: #915019; --pip: #342016;
 }
 .die--ivory {
   left: 65%; top: 44%;
-  --pitch: -28deg; --yaw: -28deg; --tilt: 10deg; --lift: -11px;
+  --pitch: -28deg; --yaw: -28deg; --tilt: 10deg; --release-x: clamp(40px, 12vw, 112px); --spin: 1; --delay: 130ms;
   --face-light: #fffaf0; --face-mid: #ded4bd; --face-dark: #a59d91; --side: #6e7183;
   --edge-light: #fff6df; --edge-dark: #8b827a; --pip: #243149;
-  animation-direction: reverse;
 }
 .die-face {
   position: absolute; inset: var(--bevel); display: grid;
@@ -162,11 +161,51 @@ section {
   background: radial-gradient(circle at 52% 67%, var(--pip) 10%, #111622 78%);
   box-shadow: inset 0 2px 3px #000b, 0 -1px 0 #121c3440, 0 1px 0 #fff8;
 }
-@keyframes showcase-die {
-  0%, 100% { transform: translate(-50%, -50%) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt)); }
-  50% { transform: translate(-50%, calc(-50% + var(--lift))) rotateX(calc(var(--pitch) - 15deg)) rotateY(calc(var(--yaw) + 27deg)) rotateZ(calc(var(--tilt) + 8deg)); }
+@keyframes table-throw {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--release-x)), calc(-50% - clamp(32px, 11vh, 95px)), -22px)
+      rotateX(calc(var(--pitch) - 410deg)) rotateY(calc(var(--yaw) + var(--spin) * 300deg)) rotateZ(calc(var(--tilt) + var(--spin) * 155deg));
+    animation-timing-function: cubic-bezier(.35,.06,.73,.37);
+  }
+  5% { opacity: 1; }
+  16% {
+    transform: translate3d(calc(-50% + var(--release-x) * .24), calc(-50% + 4px), 0)
+      rotateX(calc(var(--pitch) - 122deg)) rotateY(calc(var(--yaw) + var(--spin) * 94deg)) rotateZ(calc(var(--tilt) + var(--spin) * 40deg));
+    animation-timing-function: ease-out;
+  }
+  22% {
+    transform: translate3d(calc(-50% - var(--release-x) * .02), calc(-50% - 19px), 5px)
+      rotateX(calc(var(--pitch) - 60deg)) rotateY(calc(var(--yaw) + var(--spin) * 40deg)) rotateZ(calc(var(--tilt) - var(--spin) * 11deg));
+    animation-timing-function: ease-in;
+  }
+  30% {
+    transform: translate3d(calc(-50% - var(--release-x) * .08), calc(-50% + 2px), 0)
+      rotateX(calc(var(--pitch) + 14deg)) rotateY(calc(var(--yaw) - var(--spin) * 13deg)) rotateZ(calc(var(--tilt) + var(--spin) * 7deg));
+    animation-timing-function: ease-out;
+  }
+  35% {
+    transform: translate3d(-50%, calc(-50% - 4px), 0)
+      rotateX(calc(var(--pitch) - 6deg)) rotateY(calc(var(--yaw) + var(--spin) * 5deg)) rotateZ(var(--tilt));
+  }
+  41%, 93% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt));
+  }
 }
-@keyframes die-shadow-shift { 50% { transform: scale(.84); opacity: .62; } }
+@keyframes table-throw-shadow {
+  0% { opacity: 0; transform: translateX(var(--release-x)) scale(.5); }
+  16% { opacity: 1; transform: translateX(calc(var(--release-x) * .24)) scale(1.08); }
+  22% { opacity: .48; transform: translateX(0) scale(.73); }
+  30% { opacity: 1; transform: translateX(0) scale(1.02); }
+  35% { opacity: .78; transform: scale(.92); }
+  41%, 93% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
 #toggle-intro-motion {
   position: absolute; z-index: 2; right: 12px; bottom: 12px; min-height: 40px;
   font-size: .78rem; background: #121d33ee; border-color: #8390ad;
