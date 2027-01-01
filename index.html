@@ -58,159 +58,38 @@ section {
 .setup-visual { position: relative; min-width: 0; display: grid; }
 .setup-art {
   position: relative;
-  display: grid;
-  place-items: center;
   min-height: 420px;
   overflow: hidden;
   isolation: isolate;
   border-right: 1px solid var(--line);
-  background: radial-gradient(ellipse at 50% 32%, #345478 0%, #182b48 45%, #0b1428 85%);
+  background: #152037;
 }
-.setup-art::before {
+.setup-art video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 43% 49%;
+}
+.setup-art::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(120deg, transparent 0 4px, #c3ddff0a 4px 5px);
-  mask-image: radial-gradient(ellipse at 50% 45%, #000, transparent 75%);
-}
-.dice-art {
-  --die-size: clamp(68px, 9vw, 128px);
-  --half-die: calc(var(--die-size) / 2);
-  --bevel: calc(var(--die-size) * .065);
-  --ridge: calc(var(--half-die) - var(--bevel) / 2);
-  position: absolute;
-  inset: 0;
-  perspective: 740px;
-  perspective-origin: 50% 44%;
-}
-.dice-table {
-  position: absolute;
-  left: 10%; right: 10%; top: 42%; height: 36%;
-  min-height: 38px;
-  border: 1px solid #d9ae6580;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 32%, #54778a 0%, #284958 42%, #15293a 74%);
-  box-shadow: inset 0 0 0 5px #101e37aa, inset 0 0 0 6px #e6b66d45, 0 9px 0 #111b2d, 0 29px 34px #050b19b0;
-}
-.dice-table::after {
-  content: ""; position: absolute; inset: 12%; border: 1px solid #e6b66d32; border-radius: 50%;
-}
-.die-shadow {
-  position: absolute; top: 57%; width: 28%; height: 12%;
-  border-radius: 50%; background: radial-gradient(ellipse, #080d18e8 8%, #080d1800 70%); filter: blur(4px);
-  animation: table-throw-shadow 5.8s linear var(--delay, 0ms) infinite;
-}
-.die-shadow--gold { left: 22%; --release-x: -65px; }
-.die-shadow--ivory { right: 16%; top: 54%; --release-x: 75px; --delay: 130ms; }
-.die {
-  position: absolute;
-  width: var(--die-size); height: var(--die-size);
-  transform-style: preserve-3d;
-  transform: translate(-50%, -50%) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt));
-  animation: table-throw 5.8s linear var(--delay, 0ms) infinite both;
-}
-.die--gold {
-  left: 36%; top: 48%;
-  --pitch: -26deg; --yaw: 31deg; --tilt: -12deg; --release-x: clamp(-100px, -11vw, -35px); --spin: -1;
-  --face-light: #fff1b4; --face-mid: #e6ad50; --face-dark: #af681e; --side: #6d3615;
-  --edge-light: #ffe5a0; --edge-dark: #915019; --pip: #342016;
-}
-.die--ivory {
-  left: 65%; top: 44%;
-  --pitch: -28deg; --yaw: -28deg; --tilt: 10deg; --release-x: clamp(40px, 12vw, 112px); --spin: 1; --delay: 130ms;
-  --face-light: #fffaf0; --face-mid: #ded4bd; --face-dark: #a59d91; --side: #6e7183;
-  --edge-light: #fff6df; --edge-dark: #8b827a; --pip: #243149;
-}
-.die-face {
-  position: absolute; inset: var(--bevel); display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center;
-  padding: 9%;
-  border-radius: 4%;
-  backface-visibility: hidden;
-  background:
-    radial-gradient(ellipse at 27% 9%, #fff9, transparent 63%),
-    linear-gradient(153deg, var(--face-light), var(--face-mid) 49%, var(--face-dark));
-  box-shadow: inset 0 1px 0 #fff6, inset 0 -1px 2px #1d122053;
-}
-.die-face--front { transform: translateZ(var(--half-die)); }
-.die-face--back { transform: rotateY(180deg) translateZ(var(--half-die)); }
-.die-face--right { transform: rotateY(90deg) translateZ(var(--half-die)); }
-.die-face--left { transform: rotateY(-90deg) translateZ(var(--half-die)); }
-.die-face--top {
-  transform: rotateX(90deg) translateZ(var(--half-die));
-  background: linear-gradient(148deg, #fffdf2, var(--face-light) 45%, var(--face-mid));
-}
-.die-face--bottom { transform: rotateX(-90deg) translateZ(var(--half-die)); }
-.die-face--right, .die-face--left, .die-face--bottom {
-  background: linear-gradient(155deg, var(--face-mid), var(--side));
-}
-.die-edge {
-  position: absolute; left: 50%; top: 50%;
-  width: calc(var(--die-size) - 2 * var(--bevel) + 1px);
-  height: calc(var(--bevel) * 1.42 + 1px);
-  background: linear-gradient(180deg, var(--edge-light), var(--edge-dark));
-  transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z)) var(--angle);
-}
-.die-edge--vertical {
-  width: calc(var(--bevel) * 1.42 + 1px);
-  height: calc(var(--die-size) - 2 * var(--bevel) + 1px);
-  background: linear-gradient(90deg, var(--edge-light), var(--edge-dark));
-}
-.die-face i {
-  display: block; width: 56%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 52% 67%, var(--pip) 10%, #111622 78%);
-  box-shadow: inset 0 2px 3px #000b, 0 -1px 0 #121c3440, 0 1px 0 #fff8;
-}
-@keyframes table-throw {
-  0% {
-    opacity: 0;
-    transform: translate3d(calc(-50% + var(--release-x)), calc(-50% - clamp(32px, 11vh, 95px)), -22px)
-      rotateX(calc(var(--pitch) - 410deg)) rotateY(calc(var(--yaw) + var(--spin) * 300deg)) rotateZ(calc(var(--tilt) + var(--spin) * 155deg));
-    animation-timing-function: cubic-bezier(.35,.06,.73,.37);
-  }
-  5% { opacity: 1; }
-  16% {
-    transform: translate3d(calc(-50% + var(--release-x) * .24), calc(-50% + 4px), 0)
-      rotateX(calc(var(--pitch) - 122deg)) rotateY(calc(var(--yaw) + var(--spin) * 94deg)) rotateZ(calc(var(--tilt) + var(--spin) * 40deg));
-    animation-timing-function: ease-out;
-  }
-  22% {
-    transform: translate3d(calc(-50% - var(--release-x) * .02), calc(-50% - 19px), 5px)
-      rotateX(calc(var(--pitch) - 60deg)) rotateY(calc(var(--yaw) + var(--spin) * 40deg)) rotateZ(calc(var(--tilt) - var(--spin) * 11deg));
-    animation-timing-function: ease-in;
-  }
-  30% {
-    transform: translate3d(calc(-50% - var(--release-x) * .08), calc(-50% + 2px), 0)
-      rotateX(calc(var(--pitch) + 14deg)) rotateY(calc(var(--yaw) - var(--spin) * 13deg)) rotateZ(calc(var(--tilt) + var(--spin) * 7deg));
-    animation-timing-function: ease-out;
-  }
-  35% {
-    transform: translate3d(-50%, calc(-50% - 4px), 0)
-      rotateX(calc(var(--pitch) - 6deg)) rotateY(calc(var(--yaw) + var(--spin) * 5deg)) rotateZ(var(--tilt));
-  }
-  41%, 93% {
-    opacity: 1;
-    transform: translate3d(-50%, -50%, 0) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt));
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-50%, -50%, 0) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt));
-  }
-}
-@keyframes table-throw-shadow {
-  0% { opacity: 0; transform: translateX(var(--release-x)) scale(.5); }
-  16% { opacity: 1; transform: translateX(calc(var(--release-x) * .24)) scale(1.08); }
-  22% { opacity: .48; transform: translateX(0) scale(.73); }
-  30% { opacity: 1; transform: translateX(0) scale(1.02); }
-  35% { opacity: .78; transform: scale(.92); }
-  41%, 93% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1); }
+  background: linear-gradient(180deg, #080e1f0a 60%, #080e1fa8);
+  pointer-events: none;
 }
 #toggle-intro-motion {
-  position: absolute; z-index: 2; right: 12px; bottom: 12px; min-height: 40px;
-  font-size: .78rem; background: #121d33ee; border-color: #8390ad;
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  bottom: 14px;
+  min-height: 42px;
+  font-size: .78rem;
+  background: #121d33ed;
+  border-color: #8390ad;
 }
-.setup-visual[data-paused="true"] :is(.die, .die-shadow) { animation-play-state: paused; }
 .setup-content { padding: clamp(20px, 5vw, 52px); }
 #setup-title, #result-title { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; }
 .setup-content > p { margin-top: 10px; line-height: 1.55; }
@@ -466,9 +345,8 @@ input { min-width: 0; width: 100%; }
   header { min-height: 64px; padding-block: 8px; }
   .setup, .board { grid-template-columns: minmax(0, 1fr); }
   .setup { margin-top: 16px; }
-  .setup-art { min-height: 132px; max-height: 144px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .dice-art { --die-size: clamp(48px, 11vw, 68px); }
-  .dice-table { left: 15%; right: 15%; }
+  .setup-art { min-height: clamp(166px, 42vw, 230px); border-right: 0; border-bottom: 1px solid var(--line); }
+  .setup-art video { object-position: 50% 44%; }
   #toggle-intro-motion { bottom: 7px; right: 7px; }
   #room-title { margin-top: 16px; }
   #pot { font-size: clamp(3.25rem, 15vw, 6rem); margin-bottom: 10px; }
@@ -506,7 +384,7 @@ input { min-width: 0; width: 100%; }
   .setup, .board { gap: 10px; }
   .setup { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); margin-top: 10px; }
   .setup-art { min-height: 100%; max-height: none; border-right: 1px solid var(--line); border-bottom: 0; }
-  .dice-art { --die-size: clamp(48px, 8vw, 82px); }
+  .setup-art video { object-position: 42% 45%; }
   .setup-content { padding: 16px; }
   .board { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; margin-top: 8px; }
   #room-title { margin-top: 10px; font-size: 1.55rem; }
@@ -523,7 +401,7 @@ input { min-width: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
-  .die, .die-shadow, .virtual-faces.is-rolling .virtual-die { animation: none; }
+  .virtual-faces.is-rolling .virtual-die { animation: none; }
   #toggle-intro-motion { display: none; }
   #winner, .trophy, .result-stage::before, .podium-step, .celebration span { animation: none; }
   .celebration, #toggle-confetti { display: none; }
@@ -546,51 +424,8 @@ input { min-width: 0; width: 100%; }
 <section class="setup" id="setup" aria-labelledby="setup-title" hidden>
 <div class="setup-visual" id="setup-visual">
 <div class="setup-art" aria-hidden="true">
-<div class="dice-art">
-<div class="dice-table"></div>
-<div class="die-shadow die-shadow--gold"></div>
-<div class="die-shadow die-shadow--ivory"></div>
-<div class="die die--gold">
-<span class="die-edge" style="--x:0px;--y:calc(-1 * var(--ridge));--z:calc(-1 * var(--ridge));--angle:rotateX(-45deg)"></span>
-<span class="die-edge" style="--x:0px;--y:calc(-1 * var(--ridge));--z:var(--ridge);--angle:rotateX(45deg)"></span>
-<span class="die-edge" style="--x:0px;--y:var(--ridge);--z:calc(-1 * var(--ridge));--angle:rotateX(45deg)"></span>
-<span class="die-edge" style="--x:0px;--y:var(--ridge);--z:var(--ridge);--angle:rotateX(-45deg)"></span>
-<span class="die-edge die-edge--vertical" style="--x:calc(-1 * var(--ridge));--y:0px;--z:calc(-1 * var(--ridge));--angle:rotateY(45deg)"></span>
-<span class="die-edge die-edge--vertical" style="--x:calc(-1 * var(--ridge));--y:0px;--z:var(--ridge);--angle:rotateY(-45deg)"></span>
-<span class="die-edge die-edge--vertical" style="--x:var(--ridge);--y:0px;--z:calc(-1 * var(--ridge));--angle:rotateY(-45deg)"></span>
-<span class="die-edge die-edge--vertical" style="--x:var(--ridge);--y:0px;--z:var(--ridge);--angle:rotateY(45deg)"></span>
-<span class="die-edge" style="--x:calc(-1 * var(--ridge));--y:calc(-1 * var(--ridge));--z:0px;--angle:rotateZ(45deg) rotateY(90deg)"></span>
-<span class="die-edge" style="--x:calc(-1 * var(--ridge));--y:var(--ridge);--z:0px;--angle:rotateZ(-45deg) rotateY(90deg)"></span>
-<span class="die-edge" style="--x:var(--ridge);--y:calc(-1 * var(--ridge));--z:0px;--angle:rotateZ(-45deg) rotateY(90deg)"></span>
-<span class="die-edge" style="--x:var(--ridge);--y:var(--ridge);--z:0px;--angle:rotateZ(45deg) rotateY(90deg)"></span>
-<div class="die-face die-face--front"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--back"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--right"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--left"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--top"><i style="grid-area:2/2"></i></div>
-<div class="die-face die-face--bottom"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
-</div>
-<div class="die die--ivory">
-<span class="die-edge" style="--x:0px;--y:calc(-1 * var(--ridge));--z:calc(-1 * var(--ridge));--angle:rotateX(-45deg)"></span>
-<span class="die-edge" style="--x:0px;--y:calc(-1 * var(--ridge));--z:var(--ridge);--angle:rotateX(45deg)"></span>
-<span class="die-edge" style="--x:0px;--y:var(--ridge);--z:calc(-1 * var(--ridge));--angle:rotateX(45deg)"></span>
-<span class="die-edge" style="--x:0px;--y:var(--ridge);--z:var(--ridge);--angle:rotateX(-45deg)"></span>
-<span class="die-edge die-edge--vertical" style="--x:calc(-1 * var(--ridge));--y:0px;--z:calc(-1 * var(--ridge));--angle:rotateY(45deg)"></span>
-<span class="die-edge die-edge--vertical" style="--x:calc(-1 * var(--ridge));--y:0px;--z:var(--ridge);--angle:rotateY(-45deg)"></span>
-<span class="die-edge die-edge--vertical" style="--x:var(--ridge);--y:0px;--z:calc(-1 * var(--ridge));--angle:rotateY(-45deg)"></span>
-<span class="die-edge die-edge--vertical" style="--x:var(--ridge);--y:0px;--z:var(--ridge);--angle:rotateY(45deg)"></span>
-<span class="die-edge" style="--x:calc(-1 * var(--ridge));--y:calc(-1 * var(--ridge));--z:0px;--angle:rotateZ(45deg) rotateY(90deg)"></span>
-<span class="die-edge" style="--x:calc(-1 * var(--ridge));--y:var(--ridge);--z:0px;--angle:rotateZ(-45deg) rotateY(90deg)"></span>
-<span class="die-edge" style="--x:var(--ridge);--y:calc(-1 * var(--ridge));--z:0px;--angle:rotateZ(-45deg) rotateY(90deg)"></span>
-<span class="die-edge" style="--x:var(--ridge);--y:var(--ridge);--z:0px;--angle:rotateZ(45deg) rotateY(90deg)"></span>
-<div class="die-face die-face--front"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--back"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--right"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--left"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--top"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
-<div class="die-face die-face--bottom"><i style="grid-area:2/2"></i></div>
-</div>
-</div>
+<!-- Dice footage: Clément Proust / Pexels, video 40321382. -->
+<video id="intro-video" data-src="assets/dice-intro.mp4" poster="assets/dice-intro.jpg" muted loop playsinline preload="none" tabindex="-1"></video>
 </div>
 <button id="toggle-intro-motion" type="button" aria-pressed="false" data-en="Pause animation">Pausar animação</button>
 </div>
@@ -809,7 +644,11 @@ function renderVirtualDice() {
 }
 
 function render(message = '') {
-  byId('setup').hidden = state.started;
+  const setup = byId('setup');
+  if (setup.hidden !== state.started) {
+    setup.hidden = state.started;
+    syncIntroVideo();
+  }
   renderVirtualDice();
   byId('game').hidden = !state.started;
   byId('room-title').textContent = state.room || translate('Sala de dados', 'Dice room');
@@ -1142,12 +981,58 @@ for (const mode of ['physical', 'virtual']) {
 }
 
 const introMotion = byId('toggle-intro-motion');
+const introVisual = byId('setup-visual');
+const introVideo = byId('intro-video');
+const reduceIntroMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let introInView = !('IntersectionObserver' in window);
+let introLoad;
+
+function introShouldPlay() {
+  return !state.started && introInView && !document.hidden && !reduceIntroMotion.matches &&
+    introMotion.getAttribute('aria-pressed') !== 'true';
+}
+
+function syncIntroVideo() {
+  if (!introShouldPlay()) {
+    introVideo.pause();
+    return;
+  }
+  if (introVideo.src) {
+    if (introVideo.paused) introVideo.play().catch(() => {});
+    return;
+  }
+  if (introLoad) return;
+  if (location.protocol === 'file:') {
+    introVideo.src = introVideo.dataset.src;
+    introVideo.play().catch(() => {});
+    return;
+  }
+  // Load the complete clip so offline playback does not need HTTP byte ranges.
+  introLoad = fetch(introVideo.dataset.src)
+    .then(response => {
+      if (!response.ok) throw new Error('Intro video unavailable');
+      return response.blob();
+    })
+    .then(clip => {
+      introVideo.src = URL.createObjectURL(clip);
+      syncIntroVideo();
+    })
+    .catch(() => { introLoad = undefined; });
+}
+
 introMotion.onclick = () => {
-  const visual = byId('setup-visual');
-  const paused = visual.dataset.paused !== 'true';
-  visual.dataset.paused = String(paused);
+  const paused = introMotion.getAttribute('aria-pressed') !== 'true';
   introMotion.setAttribute('aria-pressed', String(paused));
+  syncIntroVideo();
 };
+reduceIntroMotion.addEventListener('change', syncIntroVideo);
+document.addEventListener('visibilitychange', syncIntroVideo);
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    introInView = entry.isIntersecting;
+    syncIntroVideo();
+  }).observe(introVisual);
+}
 
 let audioContext;
 const soundBuffers = new Map();
