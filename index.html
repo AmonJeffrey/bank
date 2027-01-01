@@ -944,6 +944,7 @@ function recordRoll(total) {
 }
 
 function setRollPot(pot, total, message) {
+  if (state.finished) return;
   if (pot > limit) {
     byId('status').textContent = translate('O pote atingiu o limite de pontos.', 'The pot reached the point limit.');
     return;
@@ -959,6 +960,7 @@ function setRollPot(pot, total, message) {
     advanceTurn();
   }, message);
   if (total === 7) playEffect('seven-bonus.mp3');
+  if (total === null) playEffect('double-yay.mp3');
 }
 
 for (let total = 2; total <= 12; total++) {
